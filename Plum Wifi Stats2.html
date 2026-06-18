@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Router Management Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .plum-theme-bg { background-color: #AF217A; }
+        .plum-theme-text { color: #AF217A; }
+        .plum-theme-border { border-color: #AF217A; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f3f6; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .hidden-view { display: none !important; }
+        
+        .fade-in-zoom {
+            animation: fadeInZoom 0.2s ease-out;
+        }
+        @keyframes fadeInZoom {
+            from { opacity: 0; transform: scale(0.98) translateY(-4px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Essential for dropdown positioning */
+        .action-relative {
+            position: relative;
+        }
+        
+        #action-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            min-width: 13rem;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="bg-[#F0F2F5] text-gray-800 antialiased overflow-hidden">
+    <div class="flex h-screen w-full">
+        <!-- Sidebar -->
+        <aside class="w-16 bg-[#1A233A] flex flex-col items-center py-4 space-y-6 flex-shrink-0 border-r border-gray-800/30 z-30">
+            <div class="text-white mb-4">
+                <div class="w-10 h-10 rounded-xl plum-theme-bg flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer">
+                    <i data-lucide="activity" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <nav class="flex flex-col space-y-7 text-gray-400">
+                <i data-lucide="home" class="w-5 h-5 cursor-pointer hover:text-white transition-colors"></i>
+                <i data-lucide="layout-grid" class="w-5 h-5 cursor-pointer hover:text-white transition-colors"></i>
+                <i data-lucide="monitor" class="w-5 h-5 cursor-pointer plum-theme-text"></i>
+                <i data-lucide="user" class="w-5 h-5 cursor-pointer hover:text-white transition-colors"></i>
+            </nav>
+            <div class="mt-auto pb-4">
+                <div class="w-10 h-10 rounded-full plum-theme-bg flex items-center justify-center text-white text-xs cursor-pointer shadow-lg transition-transform hover:scale-105">
+                    <i data-lucide="headphones" class="w-4 h-4"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Header -->
+            <header class="h-14 bg-[#0F172A] flex items-center justify-between px-6 text-white z-40 shadow-md flex-shrink-0">
+                <div class="flex items-center space-x-8">
+                    <div class="flex items-center space-x-2 cursor-pointer group">
+                        <i data-lucide="layout-grid" class="w-4 h-4 text-blue-400"></i>
+                        <span class="text-sm font-semibold tracking-wide">My App</span>
+                        <span class="text-[10px] text-gray-500 group-hover:text-gray-300">▼</span>
+                    </div>
+                    <div class="flex items-center space-x-2 border-l border-gray-700 pl-8 cursor-pointer group">
+                        <i data-lucide="globe" class="w-4 h-4 text-blue-400"></i>
+                        <span class="text-sm font-semibold tracking-wide">Malta</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <div class="flex items-center space-x-3 bg-[#1E293B] px-4 py-1.5 rounded-full border border-gray-700/50 shadow-inner">
+                        <i data-lucide="cloud" class="w-4 h-4 text-white opacity-80"></i>
+                        <span class="text-[11px] font-medium text-gray-300 border-l border-gray-600 pl-3">07:52<sup>A</sup> America/New York</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <i data-lucide="settings" class="w-5 h-5 text-gray-400 cursor-pointer hover:text-white transition-colors"></i>
+                        <div class="w-9 h-9 bg-gray-200 rounded-full flex items-center justify-center text-[#0F172A] font-bold text-xs ring-2 ring-gray-700/50 shadow-sm">JD</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div id="scroll-container" class="flex-1 overflow-auto p-6 bg-[#F1F3F6]">
+                
+                <!-- View 1: Dashboard List View -->
+                <div id="list-view" class="w-full space-y-6">
+                    <div class="flex justify-between items-center">
+                        <div class="flex bg-white rounded-full p-1 shadow-sm border border-gray-200">
+                            <button class="flex items-center space-x-2 text-white px-8 py-2 rounded-full text-sm font-bold shadow-md plum-theme-bg transition-all active:scale-95">
+                                <i data-lucide="activity" class="w-4 h-4"></i>
+                                <span>Device</span>
+                            </button>
+                            <button class="flex items-center space-x-2 text-gray-400 px-8 py-2 rounded-full text-sm font-semibold hover:bg-gray-50 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>Deleted Device</span>
+                            </button>
+                        </div>
+                        <button class="bg-[#3B82F6] text-white px-8 py-2 rounded-full flex items-center space-x-2 shadow-lg hover:bg-blue-600 transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span class="text-sm font-bold">Add Router</span>
+                        </button>
+                    </div>
+
+                    <!-- White table card spanning width -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-visible ring-1 ring-black/[0.01]">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50/50 text-gray-500 text-[10px] font-bold uppercase tracking-[0.2em] border-b border-gray-100">
+                                    <th class="px-8 py-5 text-center">Router Name</th>
+                                    <th class="px-8 py-5 text-center">Gateway</th>
+                                    <th class="px-8 py-5 text-center">Mac Address</th>
+                                    <th class="px-8 py-5 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <tr class="hover:bg-gray-50/80 transition-colors">
+                                    <td class="px-8 py-6 text-sm font-semibold text-gray-700 text-center">UniFi</td>
+                                    <td class="px-8 py-6 text-sm font-medium text-gray-600 text-center">192.168.20.1</td>
+                                    <td class="px-8 py-6 text-[10px] text-center font-mono text-gray-400">84:78:48:9c:25:32</td>
+                                    <td class="px-8 py-6 text-center">
+                                        <div class="flex items-center justify-center space-x-4">
+                                            <button class="p-2 text-blue-500 hover:bg-blue-50 rounded-full transition-all"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                            <button class="p-2 text-red-500 hover:bg-red-50 rounded-full transition-all"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                            <div class="action-relative">
+                                                <button onclick="toggleActionMenu(event)" id="action-trigger" class="p-2 text-gray-400 hover:bg-gray-100 rounded-full transition-colors border border-transparent hover:border-gray-200">
+                                                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                                                </button>
+                                                <!-- Action Menu Dropdown -->
+                                                <div id="action-menu" class="hidden bg-white border border-gray-100 rounded-2xl shadow-2xl py-2 ring-1 ring-black/5 fade-in-zoom">
+                                                    <button onclick="showHealthView()" class="w-full text-left px-5 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50 flex items-center space-x-3 transition-colors">
+                                                        <div class="w-2 h-2 rounded-full plum-theme-bg"></div>
+                                                        <span>Health check</span>
+                                                    </button>
+                                                    <button class="w-full text-left px-5 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50 flex items-center space-x-3 border-t border-gray-50 transition-colors">
+                                                        <div class="w-2 h-2 rounded-full bg-blue-400"></div>
+                                                        <span>Reboot router</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- View 2: Health Check View with Tabs -->
+                <div id="health-view" class="w-full space-y-6 pb-12 hidden-view">
+                    
+                    <!-- Refined Header -->
+                    <div class="flex justify-between items-start">
+                        <div class="space-y-0.5">
+                            <h1 class="text-2xl font-black text-[#1A233A] tracking-tight">Router Health Check</h1>
+                            <p class="text-sm font-semibold text-gray-400">A Mobile N Team R</p>
+                        </div>
+                        <button onclick="showListView()" class="bg-[#94A3B8] text-white px-7 py-2 rounded-full flex items-center space-x-2 text-sm font-bold hover:bg-slate-500 transition-all shadow-sm active:scale-95">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            <span>Back to Dashboard</span>
+                        </button>
+                    </div>
+
+                    <!-- Tab Navigation - Using flex-wrap so it never cuts off tabs on smaller screens -->
+                    <div class="flex flex-wrap gap-x-8 gap-y-2 border-b border-gray-200 pt-2">
+                        <button id="btn-overview" onclick="switchTab('overview')" class="tab-btn px-2 py-4 text-[13px] font-black border-b-[3px] plum-theme-border plum-theme-text transition-all whitespace-nowrap uppercase tracking-widest">
+                            Overview
+                        </button>
+                        <button id="btn-bandwidth" onclick="switchTab('bandwidth')" class="tab-btn px-2 py-4 text-[13px] font-bold border-b-[3px] border-transparent text-gray-400 hover:text-gray-700 hover:border-gray-300 transition-all whitespace-nowrap uppercase tracking-widest">
+                            Traffic Bandwidth
+                        </button>
+                        <button id="btn-config" onclick="switchTab('config')" class="tab-btn px-2 py-4 text-[13px] font-bold border-b-[3px] border-transparent text-gray-400 hover:text-gray-700 hover:border-gray-300 transition-all whitespace-nowrap uppercase tracking-widest">
+                            Configuration
+                        </button>
+                        <button id="btn-topology" onclick="switchTab('topology')" class="tab-btn px-2 py-4 text-[13px] font-bold border-b-[3px] border-transparent text-gray-400 hover:text-gray-700 hover:border-gray-300 transition-all whitespace-nowrap uppercase tracking-widest">
+                            Topology
+                        </button>
+                        <button id="btn-other-config" onclick="switchTab('other-config')" class="tab-btn px-2 py-4 text-[13px] font-bold border-b-[3px] border-transparent text-gray-400 hover:text-gray-700 hover:border-gray-300 transition-all whitespace-nowrap uppercase tracking-widest">
+                            System
+                        </button>
+                    </div>
+
+                    <!-- TAB CONTENT CONTAINERS -->
+
+                    <!-- Tab 1: Dashboard Summary Layout (Overview) -->
+                    <div id="tab-overview" class="tab-content block fade-in-zoom">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch mt-4">
+                            <!-- 1. Device Sidebar Tile -->
+                            <div class="lg:col-span-3 bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-8 flex flex-col items-center space-y-8 h-full ring-1 ring-black/[0.01]">
+                                <div class="relative">
+                                    <div class="w-32 h-32 bg-white rounded-full flex items-center justify-center border border-gray-100 shadow-inner ring-[12px] ring-blue-50/40">
+                                        <div class="w-24 h-24 bg-blue-500/5 rounded-full flex items-center justify-center border-2 border-dashed border-blue-200">
+                                            <div class="w-14 h-14 bg-white rounded-full border-[6px] border-blue-400 flex items-center justify-center shadow-sm">
+                                                <div class="w-2 h-6 bg-blue-400 rounded-full mx-[2px]"></div>
+                                                <div class="w-2 h-3 bg-blue-400 rounded-full mx-[2px]"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-[#ECFDF5] px-7 py-1.5 rounded-full border border-[#D1FAE5] flex items-center space-x-2.5 shadow-sm">
+                                    <div class="w-2.5 h-2.5 bg-[#10B981] rounded-full"></div>
+                                    <span class="text-[11px] font-black text-[#059669] uppercase tracking-[0.2em]">ACTIVE</span>
+                                </div>
+                                <div class="w-full space-y-5 pt-4 border-t border-gray-50">
+                                    <div class="flex justify-between items-center text-[11px]"><span class="font-bold text-gray-400 uppercase tracking-widest">Model</span><span class="font-black text-gray-700">UDR7</span></div>
+                                    <div class="flex justify-between items-center text-[11px]"><span class="font-bold text-gray-400 uppercase tracking-widest">Firmware</span><span class="font-black text-gray-700">5.0.16</span></div>
+                                    <div class="flex justify-between items-start text-[11px]">
+                                        <span class="font-bold text-gray-400 uppercase tracking-widest pt-0.5">Mac Address</span>
+                                        <span class="font-black text-gray-700 text-right leading-tight break-all max-w-[120px]">84:78:48:9c:25:32</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-[11px]"><span class="font-bold text-gray-400 uppercase tracking-widest">Uptime</span><span class="font-black text-gray-700">12d 4h 32m</span></div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Memory & Storage Metrics -->
+                            <div class="lg:col-span-6 space-y-5 flex flex-col">
+                                <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 flex-1 ring-1 ring-black/[0.01]">
+                                    <div class="flex items-center space-x-2 mb-6 border-b border-gray-50 pb-3">
+                                        <i data-lucide="activity" class="w-4 h-4 text-purple-400"></i>
+                                        <span class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">Memory Usage Monitoring</span>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div class="flex flex-col items-center space-y-3">
+                                            <span class="text-[9px] text-gray-400 font-bold tracking-tight h-3">2870.21 MB</span>
+                                            <div class="relative w-20 h-20">
+                                                <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F1F5F9" stroke-width="3" />
+                                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#E2E8F0" stroke-width="3" stroke-dasharray="100 100" stroke-linecap="round" />
+                                                </svg>
+                                                <div class="absolute inset-0 flex items-center justify-center font-black text-gray-700 text-[13px]">100%</div>
+                                            </div>
+                                            <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest text-center">Total RAM</span>
+                                        </div>
+                                        <div class="flex flex-col items-center space-y-3">
+                                            <span class="text-[9px] text-gray-400 font-bold tracking-tight h-3">1469.09 MB</span>
+                                            <div class="relative w-20 h-20">
+                                                <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F1F5F9" stroke-width="3" />
+                                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="51.2 100" stroke-linecap="round" />
+                                                </svg>
+                                                <div class="absolute inset-0 flex items-center justify-center font-black text-gray-700 text-[13px]">51.2%</div>
+                                            </div>
+                                            <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest text-center">Used RAM %</span>
+                                        </div>
+                                        <div class="flex flex-col items-center space-y-3">
+                                            <span class="text-[9px] text-gray-400 font-bold tracking-tight h-3">1401.13 MB</span>
+                                            <div class="relative w-20 h-20">
+                                                <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F1F5F9" stroke-width="3" />
+                                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" stroke-width="3" stroke-dasharray="48.8 100" stroke-linecap="round" />
+                                                </svg>
+                                                <div class="absolute inset-0 flex items-center justify-center font-black text-gray-700 text-[13px]">48.8%</div>
+                                            </div>
+                                            <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest text-center">Free RAM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 flex-1 ring-1 ring-black/[0.01]">
+                                    <div class="flex items-center space-x-2 mb-6 border-b border-gray-50 pb-3">
+                                        <i data-lucide="hard-drive" class="w-4 h-4 text-blue-400"></i>
+                                        <span class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">Storage (Disk) Analysis</span>
+                                    </div>
+                                    <div class="space-y-8">
+                                        <div class="space-y-3">
+                                            <div class="flex justify-between items-center">
+                                                <div class="flex items-center space-x-3">
+                                                    <i data-lucide="server" class="w-4 h-4 text-gray-300"></i>
+                                                    <span class="text-[11px] font-black text-gray-500 uppercase tracking-widest">/PERSISTENT</span>
+                                                </div>
+                                                <div class="text-[10px] font-bold text-gray-400 uppercase">
+                                                    <span class="text-gray-500">0.89% Used</span><span class="mx-2">|</span><span>1928.59 MB Free</span>
+                                                </div>
+                                            </div>
+                                            <div class="h-2.5 bg-gray-50 rounded-full overflow-hidden border border-gray-100 shadow-inner">
+                                                <div class="h-full bg-yellow-400 rounded-full" style="width: 2%;"></div>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-3">
+                                            <div class="flex justify-between items-center">
+                                                <div class="flex items-center space-x-3">
+                                                    <i data-lucide="server" class="w-4 h-4 text-gray-300"></i>
+                                                    <span class="text-[11px] font-black text-gray-500 uppercase tracking-widest">/TMP</span>
+                                                </div>
+                                                <div class="text-[10px] font-bold text-gray-400 uppercase">
+                                                    <span class="text-gray-500">0.05% Used</span><span class="mx-2">|</span><span>1023.48 MB Free</span>
+                                                </div>
+                                            </div>
+                                            <div class="h-2.5 bg-gray-50 rounded-full overflow-hidden border border-gray-100 shadow-inner">
+                                                <div class="h-full bg-yellow-400 rounded-full" style="width: 2%;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. CPU & Live Ports -->
+                            <div class="lg:col-span-3 space-y-5 flex flex-col">
+                                <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 flex-1 ring-1 ring-black/[0.01]">
+                                    <div class="flex items-center space-x-2 mb-6 border-b border-gray-50 pb-3">
+                                        <i data-lucide="cpu" class="w-4 h-4 text-orange-400"></i>
+                                        <span class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">CPU Load Status</span>
+                                    </div>
+                                    <div class="flex flex-col items-center space-y-6">
+                                        <div class="relative w-20 h-20">
+                                            <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                                                <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F1F5F9" stroke-width="3" />
+                                                <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="22 100" stroke-linecap="round" />
+                                            </svg>
+                                            <div class="absolute inset-0 flex items-center justify-center font-black text-gray-700 text-[13px]">22%</div>
+                                        </div>
+                                        <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest">CPU Load</span>
+                                        <div class="w-full text-[11px] font-bold text-gray-500 space-y-3 border-t border-gray-50 pt-5 px-2">
+                                            <div class="flex justify-between items-center"><span>1m Avg</span><span class="font-black text-gray-700">0.45</span></div>
+                                            <div class="flex justify-between items-center"><span>15m Avg</span><span class="font-black text-gray-700">0.18</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 flex-1 ring-1 ring-black/[0.01]">
+                                    <div class="flex items-center space-x-2 mb-6 border-b border-gray-50 pb-3">
+                                        <i data-lucide="zap" class="w-4 h-4 text-green-400"></i>
+                                        <span class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">Live Port Status</span>
+                                    </div>
+                                    <div class="flex flex-col items-center space-y-5">
+                                        <div class="grid grid-cols-2 gap-4 w-full">
+                                            <div class="flex flex-col items-center space-y-1.5">
+                                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-[11px] font-black border bg-gray-50 text-gray-400 border-gray-200 shadow-inner">P1</div>
+                                                <span class="text-[8px] font-black text-gray-400 uppercase tracking-widest">DOWN</span>
+                                            </div>
+                                            <div class="flex flex-col items-center space-y-1.5">
+                                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-[11px] font-black border bg-gray-50 text-gray-400 border-gray-200 shadow-inner">P2</div>
+                                                <span class="text-[8px] font-black text-gray-400 uppercase tracking-widest">DOWN</span>
+                                            </div>
+                                            <div class="flex flex-col items-center space-y-1.5">
+                                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-[11px] font-black border bg-gray-50 text-gray-400 border-gray-200 shadow-inner">P3</div>
+                                                <span class="text-[8px] font-black text-gray-400 uppercase tracking-widest">DOWN</span>
+                                            </div>
+                                            <div class="flex flex-col items-center space-y-1.5">
+                                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-[11px] font-black border bg-[#10B981] text-white border-[#059669] shadow-sm shadow-green-100">P4</div>
+                                                <span class="text-[8px] font-black text-[#10B981] uppercase tracking-widest">UP</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-col items-center space-y-1.5 pt-2">
+                                            <div class="w-10 h-10 rounded-xl bg-gray-50 text-gray-400 border border-gray-200 flex items-center justify-center text-[11px] font-black shadow-inner">SFP</div>
+                                            <span class="text-[8px] font-black text-gray-400 uppercase tracking-widest">DOWN</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Traffic Bandwidth Analysis Card -->
+                    <div id="tab-bandwidth" class="tab-content hidden fade-in-zoom mt-4">
+                        <div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-10 ring-1 ring-black/[0.01] overflow-hidden relative group">
+                            <div class="absolute top-0 right-0 p-10 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-700">
+                                <i data-lucide="network" class="w-32 h-32"></i>
+                            </div>
+                            <div class="flex justify-between items-center mb-10 border-b border-gray-50 pb-5">
+                                <h3 class="text-sm font-black text-gray-800 uppercase tracking-widest flex items-center space-x-3">
+                                    <i data-lucide="activity" class="w-4 h-4 plum-theme-text"></i>
+                                    <span>Traffic Bandwidth Analysis</span>
+                               </h3>
+                                <div class="flex space-x-6">
+                                    <div class="flex items-center space-x-2"><div class="w-3 h-3 bg-green-500 rounded-sm"></div><span class="text-[10px] font-bold text-gray-400 uppercase">Incoming</span></div>
+                                    <div class="flex items-center space-x-2"><div class="w-3 h-3 bg-red-500 rounded-sm"></div><span class="text-[10px] font-bold text-gray-400 uppercase">Outgoing</span></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 relative z-10">
+                                <div class="space-y-6">
+                                    <div class="flex justify-between items-end">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="p-3 bg-green-50 rounded-2xl text-green-600 shadow-sm shadow-green-100"><i data-lucide="download" class="w-6 h-6"></i></div>
+                                            <span class="text-[11px] font-black text-gray-400 uppercase tracking-widest">Received</span>
+                                        </div>
+                                        <span class="text-4xl font-black text-green-600 tracking-tighter">12.82 GB</span>
+                                    </div>
+                                    <div class="w-full h-4 bg-gray-50 rounded-full border border-gray-100 shadow-inner overflow-hidden p-0.5">
+                                        <div class="h-full bg-green-500 rounded-full transition-all duration-1000" style="width: 35%;"></div>
+                                    </div>
+                                </div>
+                                <div class="space-y-6">
+                                    <div class="flex justify-between items-end">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="p-3 bg-red-50 rounded-2xl text-red-600 shadow-sm shadow-red-100"><i data-lucide="upload" class="w-6 h-6"></i></div>
+                                            <span class="text-[11px] font-black text-gray-400 uppercase tracking-widest">Sent</span>
+                                        </div>
+                                        <span class="text-4xl font-black text-red-600 tracking-tighter">81.63 GB</span>
+                                    </div>
+                                    <div class="w-full h-4 bg-gray-50 rounded-full border border-gray-100 shadow-inner overflow-hidden p-0.5">
+                                        <div class="h-full bg-red-500 rounded-full transition-all duration-1000" style="width: 85%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Technical Config Card -->
+                    <div id="tab-config" class="tab-content hidden fade-in-zoom mt-4">
+                        <div class="bg-white rounded-[2.5rem] p-10 shadow-sm border border-gray-100 ring-1 ring-black/[0.01]">
+                            <div class="flex items-center space-x-3 mb-10 border-b border-gray-50 pb-5">
+                                <i data-lucide="info" class="w-5 h-5 plum-theme-text"></i>
+                                <span class="text-sm font-black text-gray-800 uppercase tracking-widest">Technical Configuration</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                                <div class="md:col-span-2 flex flex-col space-y-2">
+                                    <label class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Reference ID</label>
+                                    <div class="bg-[#F8FAFC] border border-gray-100 rounded-xl px-5 py-4 text-[13px] font-black text-gray-700 shadow-sm ring-1 ring-black/5 break-all font-mono leading-relaxed">
+                                        8478489C25320000000008D1A57D00000000094A45C40000000067C97819:294501206
+                                    </div>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <label class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Device Serial Number</label>
+                                    <div class="bg-[#F8FAFC] border border-gray-100 rounded-xl px-5 py-4 text-[13px] font-black text-gray-700 shadow-sm ring-1 ring-black/5 font-mono">
+                                        8478489c2532
+                                    </div>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <label class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Assigned WAN IP</label>
+                                    <div class="bg-[#F8FAFC] border border-gray-100 rounded-xl px-5 py-4 text-[13px] font-black text-gray-700 shadow-sm ring-1 ring-black/5 font-mono">
+                                        182.156.248.109
+                                    </div>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <label class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Internal Gateway (LAN)</label>
+                                    <div class="bg-[#F8FAFC] border border-gray-100 rounded-xl px-5 py-4 text-[13px] font-black text-gray-700 shadow-sm ring-1 ring-black/5 font-mono">
+                                        192.168.20.60
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-4 px-6 py-4 bg-green-50/50 rounded-2xl border border-green-100 self-end shadow-sm">
+                                    <i data-lucide="shield-check" class="w-6 h-6 text-[#10B981]"></i>
+                                    <div class="flex flex-col">
+                                        <span class="text-[9px] font-black text-[#059669] uppercase tracking-widest">Security Status</span>
+                                        <span class="text-[12px] font-bold text-gray-600 leading-tight">Protect Operational</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Port Topology Table -->
+                    <div id="tab-topology" class="tab-content hidden fade-in-zoom mt-4">
+                        <div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden ring-1 ring-black/[0.01] pb-6">
+                            <div class="bg-gray-50/80 px-8 py-5 border-b border-gray-100 flex items-center space-x-3">
+                                <i data-lucide="zap" class="w-5 h-5 text-green-500"></i>
+                                <span class="text-sm font-black text-[#1A233A] uppercase tracking-widest">Ethernet Topology & Configuration</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="text-[10px] font-black uppercase text-gray-400 tracking-widest border-b border-gray-50 bg-gray-50/20">
+                                            <th class="px-8 py-5">ID ↕</th>
+                                            <th class="px-8 py-5">Label ↕</th>
+                                            <th class="px-8 py-5">MAC Address ↕</th>
+                                            <th class="px-8 py-5">Gateway IP ↕</th>
+                                            <th class="px-8 py-5 text-center">Speed ↕</th>
+                                            <th class="px-8 py-5 text-center">State ↕</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-50">
+                                        <!-- Row 1 -->
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">912</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-[#1A233A]">P1</td>
+                                            <td class="px-8 py-6 text-[12px] font-black font-mono text-gray-600">84:78:48:9c:25:32</td>
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">192.168.1.1</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-gray-500 text-center">10M</td>
+                                            <td class="px-8 py-6">
+                                                <div class="flex items-center justify-center space-x-1.5 text-gray-300 font-bold text-[11px]">
+                                                    <i data-lucide="unlink" class="w-4 h-4"></i>
+                                                    <span>Down</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <!-- Row 2 -->
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">913</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-[#1A233A]">P2</td>
+                                            <td class="px-8 py-6 text-[12px] font-black font-mono text-gray-600">84:78:48:9c:25:33</td>
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">192.168.1.1</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-gray-500 text-center">10M</td>
+                                            <td class="px-8 py-6">
+                                                <div class="flex items-center justify-center space-x-1.5 text-gray-300 font-bold text-[11px]">
+                                                    <i data-lucide="unlink" class="w-4 h-4"></i>
+                                                    <span>Down</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <!-- Row 3 -->
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">914</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-[#1A233A]">P3</td>
+                                            <td class="px-8 py-6 text-[12px] font-black font-mono text-gray-600">84:78:48:9c:25:34</td>
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">192.168.1.1</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-gray-500 text-center">10M</td>
+                                            <td class="px-8 py-6">
+                                                <div class="flex items-center justify-center space-x-1.5 text-gray-300 font-bold text-[11px]">
+                                                    <i data-lucide="unlink" class="w-4 h-4"></i>
+                                                    <span>Down</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <!-- Row 4 -->
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">915</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-[#1A233A]">P4</td>
+                                            <td class="px-8 py-6 text-[12px] font-black font-mono text-gray-600">84:78:48:9c:25:35</td>
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">192.168.20.60</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-gray-500 text-center">1G</td>
+                                            <td class="px-8 py-6">
+                                                <div class="flex items-center justify-center space-x-1.5 text-green-600 font-bold text-[11px]">
+                                                    <i data-lucide="link" class="w-4 h-4 rotate-45"></i>
+                                                    <span>Active</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <!-- Row 5 -->
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">916</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-[#1A233A]">SFP+ 1</td>
+                                            <td class="px-8 py-6 text-[12px] font-black font-mono text-gray-600">84:78:48:9c:25:36</td>
+                                            <td class="px-8 py-6 text-sm font-medium text-gray-400">-</td>
+                                            <td class="px-8 py-6 text-sm font-bold text-gray-500 text-center">10M</td>
+                                            <td class="px-8 py-6">
+                                                <div class="flex items-center justify-center space-x-1.5 text-gray-300 font-bold text-[11px]">
+                                                    <i data-lucide="unlink" class="w-4 h-4"></i>
+                                                    <span>Down</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 5: System-->
+                    <div id="tab-other-config" class="tab-content hidden fade-in-zoom mt-4 space-y-6">
+                        
+                        <!-- Top Summary Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                                <div class="flex items-center space-x-2 text-green-500 mb-2">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">TX (Out)</span>
+                                </div>
+                                <span class="text-2xl font-black text-green-600">81.66 GB</span>
+                            </div>
+                            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                                <div class="flex items-center space-x-2 text-red-500 mb-2">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">RX (In)</span>
+                                </div>
+                                <span class="text-2xl font-black text-red-600">12.83 GB</span>
+                            </div>
+                            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                                <div class="flex items-center space-x-2 text-blue-500 mb-2">
+                                    <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total</span>
+                                </div>
+                                <span class="text-2xl font-black text-blue-600">94.49 GB</span>
+                            </div>
+                            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                                <div class="flex items-center space-x-2 text-purple-500 mb-2">
+                                    <i data-lucide="users" class="w-4 h-4"></i>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Clients</span>
+                                </div>
+                                <span class="text-2xl font-black text-purple-600">8</span>
+                            </div>
+                        </div>
+
+                        <!-- System Stats & Storage -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <!-- System Stats Card -->
+                            <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100 ring-1 ring-black/[0.01]">
+                                 <h3 class="text-sm font-black text-[#1A233A] uppercase tracking-widest mb-6">System Stats</h3>
+                                 <div class="grid grid-cols-2 gap-4">
+                                     <div class="bg-gray-50/50 p-5 rounded-2xl border border-gray-50 flex flex-col justify-center">
+                                         <div class="text-[10px] font-bold text-gray-400 uppercase mb-3">CPU</div>
+                                         <div class="w-full h-1.5 bg-gray-200 rounded-full mb-3 overflow-hidden"><div class="h-full bg-blue-500 w-[7%]"></div></div>
+                                         <div class="text-lg font-black text-gray-700">7%</div>
+                                     </div>
+                                     <div class="bg-gray-50/50 p-5 rounded-2xl border border-gray-50 flex flex-col justify-center">
+                                         <div class="text-[10px] font-bold text-gray-400 uppercase mb-3">Memory</div>
+                                         <div class="w-full h-1.5 bg-gray-200 rounded-full mb-3 overflow-hidden"><div class="h-full bg-blue-500 w-[51.1%]"></div></div>
+                                         <div class="text-lg font-black text-gray-700">51.1%</div>
+                                     </div>
+                                     <div class="bg-gray-50/50 p-5 rounded-2xl border border-gray-50 flex flex-col justify-center">
+                                         <div class="text-[10px] font-bold text-gray-400 uppercase mb-1">Load Avg</div>
+                                         <div class="text-lg font-black text-gray-700">1.95 / 1.81 / 1.82</div>
+                                         <div class="text-[10px] text-gray-400 mt-1 uppercase tracking-widest font-semibold">1m / 5m / 15m</div>
+                                     </div>
+                                     <div class="bg-gray-50/50 p-5 rounded-2xl border border-gray-50 flex flex-col justify-center">
+                                         <div class="text-[10px] font-bold text-gray-400 uppercase mb-1">RAM Detail</div>
+                                         <div class="text-[13px] font-black text-gray-700 break-words">1466.75 MB / 2870.21 MB</div>
+                                         <div class="text-[10px] text-gray-400 mt-1 uppercase tracking-widest font-semibold">Used / Total</div>
+                                     </div>
+                                 </div>
+                            </div>
+                            
+                            <!-- Storage Card -->
+                            <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100 ring-1 ring-black/[0.01] overflow-hidden">
+                                <h3 class="text-sm font-black text-[#1A233A] uppercase tracking-widest mb-6">Storage</h3>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse whitespace-nowrap">
+                                        <thead>
+                                            <tr class="text-[9px] font-black uppercase text-gray-400 tracking-widest border-b border-gray-100">
+                                                <th class="pb-3 pr-4">Name</th>
+                                                <th class="pb-3 px-4">Mount</th>
+                                                <th class="pb-3 px-4">Type</th>
+                                                <th class="pb-3 px-4 text-right">Size</th>
+                                                <th class="pb-3 px-4 text-right">Used</th>
+                                                <th class="pb-3 pl-4">Usage</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-50 text-[11px] font-medium text-gray-600">
+                                            <tr>
+                                                <td class="py-4 pr-4 text-gray-800 font-bold">Backup</td>
+                                                <td class="py-4 px-4 font-mono text-[10px]">/persistent</td>
+                                                <td class="py-4 px-4">eMMC</td>
+                                                <td class="py-4 px-4 text-right font-black">1.9 GB</td>
+                                                <td class="py-4 px-4 text-right">17.27 MB</td>
+                                                <td class="py-4 pl-4 flex items-center space-x-3 h-[45px]">
+                                                    <div class="w-20 h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-blue-400" style="width: 0.89%;"></div></div>
+                                                    <span class="font-bold text-gray-400 w-8">0.89%</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-4 pr-4 text-gray-800 font-bold">Temporary</td>
+                                                <td class="py-4 px-4 font-mono text-[10px]">/tmp</td>
+                                                <td class="py-4 px-4">other</td>
+                                                <td class="py-4 px-4 text-right font-black">1 GB</td>
+                                                <td class="py-4 px-4 text-right">532 KB</td>
+                                                <td class="py-4 pl-4 flex items-center space-x-3 h-[45px]">
+                                                    <div class="w-20 h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-blue-400" style="width: 0.05%;"></div></div>
+                                                    <span class="font-bold text-gray-400 w-8">0.05%</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wireless Radios (Live Stats) -->
+                        <div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden ring-1 ring-black/[0.01] pb-4">
+                            <div class="bg-gray-50/80 px-8 py-5 border-b border-gray-100">
+                                <span class="text-sm font-black text-[#1A233A] uppercase tracking-widest">Wireless Radios (Live Stats)</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse whitespace-nowrap">
+                                    <thead>
+                                        <tr class="text-[10px] font-black uppercase text-gray-400 tracking-widest border-b border-gray-50 bg-gray-50/20">
+                                            <th class="px-8 py-4">Name</th>
+                                            <th class="px-6 py-4">Band</th>
+                                            <th class="px-6 py-4">State</th>
+                                            <th class="px-6 py-4 text-center">Channel</th>
+                                            <th class="px-6 py-4 text-right">Width</th>
+                                            <th class="px-6 py-4 text-right">TX Power</th>
+                                            <th class="px-6 py-4 text-center">Ch. Util</th>
+                                            <th class="px-6 py-4 text-center">Clients</th>
+                                            <th class="px-6 py-4 text-center">Retries %</th>
+                                            <th class="px-8 py-4 text-right">Gain</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-50 text-[12px] font-medium text-gray-600">
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-4 font-bold text-[#1A233A]">wifi0</td>
+                                            <td class="px-6 py-4">ng</td>
+                                            <td class="px-6 py-4 text-green-600 font-bold">RUN</td>
+                                            <td class="px-6 py-4 text-center">1</td>
+                                            <td class="px-6 py-4 text-right">20 MHz</td>
+                                            <td class="px-6 py-4 text-right">23 dBm</td>
+                                            <td class="px-6 py-4 text-center text-orange-500 font-bold">91%</td>
+                                            <td class="px-6 py-4 text-center">0</td>
+                                            <td class="px-6 py-4 text-center">0%</td>
+                                            <td class="px-8 py-4 text-right text-gray-400">5 dBi</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-4 font-bold text-[#1A233A]">wifi1</td>
+                                            <td class="px-6 py-4">na</td>
+                                            <td class="px-6 py-4 text-green-600 font-bold">RUN</td>
+                                            <td class="px-6 py-4 text-center">44</td>
+                                            <td class="px-6 py-4 text-right">80 MHz</td>
+                                            <td class="px-6 py-4 text-right">23 dBm</td>
+                                            <td class="px-6 py-4 text-center">5%</td>
+                                            <td class="px-6 py-4 text-center text-purple-600 font-bold">8</td>
+                                            <td class="px-6 py-4 text-center">0%</td>
+                                            <td class="px-8 py-4 text-right text-gray-400">7 dBi</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50/50 transition-colors text-gray-400">
+                                            <td class="px-8 py-4 font-bold text-gray-500">wifi2</td>
+                                            <td class="px-6 py-4">6e</td>
+                                            <td class="px-6 py-4 text-blue-500 font-bold">INIT</td>
+                                            <td class="px-6 py-4 text-center">-</td>
+                                            <td class="px-6 py-4 text-right">N/A</td>
+                                            <td class="px-6 py-4 text-right">N/A</td>
+                                            <td class="px-6 py-4 text-center">0%</td>
+                                            <td class="px-6 py-4 text-center">0</td>
+                                            <td class="px-6 py-4 text-center">0%</td>
+                                            <td class="px-8 py-4 text-right">6 dBi</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- WiFi Traffic by SSID / Radio -->
+                        <div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden ring-1 ring-black/[0.01] pb-4">
+                            <div class="bg-gray-50/80 px-8 py-5 border-b border-gray-100">
+                                <span class="text-sm font-black text-[#1A233A] uppercase tracking-widest">WiFi Traffic by SSID / Radio</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse whitespace-nowrap">
+                                    <thead>
+                                        <tr class="text-[9px] font-black uppercase text-gray-400 tracking-widest border-b border-gray-50 bg-gray-50/20">
+                                            <th class="px-8 py-4">SSID</th>
+                                            <th class="px-4 py-4">Band</th>
+                                            <th class="px-4 py-4">Radio</th>
+                                            <th class="px-4 py-4">Ch</th>
+                                            <th class="px-4 py-4 text-right">Width</th>
+                                            <th class="px-4 py-4">State</th>
+                                            <th class="px-4 py-4 text-center">Clients</th>
+                                            <th class="px-4 py-4 text-right">TX</th>
+                                            <th class="px-4 py-4 text-right">RX</th>
+                                            <th class="px-4 py-4 text-right">TX Pkts</th>
+                                            <th class="px-4 py-4 text-right">RX Pkts</th>
+                                            <th class="px-4 py-4 text-center">Retries</th>
+                                            <th class="px-4 py-4 text-right">TX Err</th>
+                                            <th class="px-8 py-4 text-right">RX Err</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-50 text-[11px] font-medium text-gray-600">
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-4 font-bold text-[#1A233A]">UniFi_499444</td>
+                                            <td class="px-4 py-4">na</td>
+                                            <td class="px-4 py-4">wifi1</td>
+                                            <td class="px-4 py-4">44</td>
+                                            <td class="px-4 py-4 text-right">80 MHz</td>
+                                            <td class="px-4 py-4 text-green-600 font-bold">RUN</td>
+                                            <td class="px-4 py-4 text-center font-bold text-purple-600">8</td>
+                                            <td class="px-4 py-4 text-right font-black text-green-600">82.38 GB</td>
+                                            <td class="px-4 py-4 text-right font-black text-red-600">12.44 GB</td>
+                                            <td class="px-4 py-4 text-right">73766789</td>
+                                            <td class="px-4 py-4 text-right">27213606</td>
+                                            <td class="px-4 py-4 text-center">0</td>
+                                            <td class="px-4 py-4 text-right text-orange-500">58852</td>
+                                            <td class="px-8 py-4 text-right text-orange-500">168819</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                            <td class="px-8 py-4 font-bold text-[#1A233A]">UniFi_499444</td>
+                                            <td class="px-4 py-4">ng</td>
+                                            <td class="px-4 py-4">wifi0</td>
+                                            <td class="px-4 py-4">1</td>
+                                            <td class="px-4 py-4 text-right">20 MHz</td>
+                                            <td class="px-4 py-4 text-green-600 font-bold">RUN</td>
+                                            <td class="px-4 py-4 text-center font-bold">0</td>
+                                            <td class="px-4 py-4 text-right font-black text-green-600">301.26 MB</td>
+                                            <td class="px-4 py-4 text-right font-black text-red-600">119 MB</td>
+                                            <td class="px-4 py-4 text-right">391279</td>
+                                            <td class="px-4 py-4 text-right">235715</td>
+                                            <td class="px-4 py-4 text-center">0</td>
+                                            <td class="px-4 py-4 text-right text-orange-500">7187</td>
+                                            <td class="px-8 py-4 text-right text-orange-500">23014</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Ethernet Port Traffic -->
+                        <div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden ring-1 ring-black/[0.01] pb-4">
+                            <div class="bg-gray-50/80 px-8 py-5 border-b border-gray-100">
+                                <span class="text-sm font-black text-[#1A233A] uppercase tracking-widest">Ethernet Port Traffic</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse whitespace-nowrap">
+                                    <thead>
+                                        <tr class="text-[9px] font-black uppercase text-gray-400 tracking-widest border-b border-gray-50 bg-gray-50/20">
+                                            <th class="px-8 py-4">Port</th>
+                                            <th class="px-4 py-4">Media</th>
+                                            <th class="px-4 py-4 text-center">Link</th>
+                                            <th class="px-4 py-4 text-right">Speed</th>
+                                            <th class="px-4 py-4">Network</th>
+                                            <th class="px-4 py-4 text-right">TX</th>
+                                            <th class="px-4 py-4 text-right">RX</th>
+                                            <th class="px-4 py-4 text-right">TX Pkts</th>
+                                            <th class="px-4 py-4 text-right">RX Pkts</th>
+                                            <th class="px-4 py-4 text-right">TX Err</th>
+                                            <th class="px-4 py-4 text-right">RX Err</th>
+                                            <th class="px-4 py-4 text-right">TX Rate</th>
+                                            <th class="px-4 py-4 text-right">RX Rate</th>
+                                            <th class="px-8 py-4 text-center">PoE</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-50 text-[11px] font-medium text-gray-600">
+                                        <tr class="hover:bg-gray-50/50 transition-colors text-gray-400">
+                                            <td class="px-8 py-4 font-bold text-gray-500">Port 1</td>
+                                            <td class="px-4 py-4">2.5GE</td>
+                                            <td class="px-4 py-4 flex justify-center items-center h-[45px]"><div class="w-2 h-2 rounded-full bg-red-500"></div></td>
+                                            <td class="px-4 py-4 text-right">10 Mbps</td>
+                                            <td class="px-4 py-4">lan</td>
+                                            <td class="px-4 py-4 text-right">0 B</td>
+                                            <td class="px-4 py-4 text-right">0 B</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0 B/s</td>
+                                            <td class="px-4 py-4 text-right">0 B/s</td>
+                                            <td class="px-8 py-4 text-center">—</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50/50 transition-colors text-gray-400">
+                                            <td class="px-8 py-4 font-bold text-gray-500">Port 2</td>
+                                            <td class="px-4 py-4">2.5GE</td>
+                                            <td class="px-4 py-4 flex justify-center items-center h-[45px]"><div class="w-2 h-2 rounded-full bg-red-500"></div></td>
+                                            <td class="px-4 py-4 text-right">10 Mbps</td>
+                                            <td class="px-4 py-4">lan</td>
+                                            <td class="px-4 py-4 text-right">0 B</td>
+                                            <td class="px-4 py-4 text-right">0 B</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0 B/s</td>
+                                            <td class="px-4 py-4 text-right">0 B/s</td>
+                                            <td class="px-8 py-4 text-center">—</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50/50 transition-colors text-gray-400">
+                                            <td class="px-8 py-4 font-bold text-gray-500">Port 3</td>
+                                            <td class="px-4 py-4">2.5GE</td>
+                                            <td class="px-4 py-4 flex justify-center items-center h-[45px]"><div class="w-2 h-2 rounded-full bg-red-500"></div></td>
+                                            <td class="px-4 py-4 text-right">10 Mbps</td>
+                                            <td class="px-4 py-4">lan</td>
+                                            <td class="px-4 py-4 text-right">0 B</td>
+                                            <td class="px-4 py-4 text-right">0 B</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0 B/s</td>
+                                            <td class="px-4 py-4 text-right">0 B/s</td>
+                                            <td class="px-8 py-4 text-center">—</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50/50 transition-colors text-gray-700">
+                                            <td class="px-8 py-4 font-bold text-[#1A233A]">Port 4</td>
+                                            <td class="px-4 py-4">2.5GE</td>
+                                            <td class="px-4 py-4 flex justify-center items-center h-[45px]"><div class="w-2 h-2 rounded-full bg-green-500"></div></td>
+                                            <td class="px-4 py-4 text-right font-black">1000 Mbps</td>
+                                            <td class="px-4 py-4">wan</td>
+                                            <td class="px-4 py-4 text-right font-bold text-green-600">12.83 GB</td>
+                                            <td class="px-4 py-4 text-right font-bold text-red-600">81.66 GB</td>
+                                            <td class="px-4 py-4 text-right">29577249</td>
+                                            <td class="px-4 py-4 text-right">76152312</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right text-orange-500">6</td>
+                                            <td class="px-4 py-4 text-right">1109 B/s</td>
+                                            <td class="px-4 py-4 text-right">1770 B/s</td>
+                                            <td class="px-8 py-4 text-center text-gray-400">—</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50/50 transition-colors text-gray-400">
+                                            <td class="px-8 py-4 font-bold text-gray-500">SFP+ 1</td>
+                                            <td class="px-4 py-4">SFP+</td>
+                                            <td class="px-4 py-4 flex justify-center items-center h-[45px]"><div class="w-2 h-2 rounded-full bg-red-500"></div></td>
+                                            <td class="px-4 py-4 text-right">10 Mbps</td>
+                                            <td class="px-4 py-4">wan2</td>
+                                            <td class="px-4 py-4 text-right">0 B</td>
+                                            <td class="px-4 py-4 text-right">0 B</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0</td>
+                                            <td class="px-4 py-4 text-right">0 B/s</td>
+                                            <td class="px-4 py-4 text-right">0 B/s</td>
+                                            <td class="px-8 py-4 text-center">—</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Uplink -->
+                        <div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-8">
+                            <h3 class="text-sm font-black text-[#1A233A] uppercase tracking-widest mb-6 flex items-center space-x-2">
+                                <i data-lucide="link" class="w-4 h-4 text-gray-400"></i>
+                                <span>Uplink</span>
+                            </h3>
+                            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 bg-gray-50/50 p-6 rounded-3xl border border-gray-100">
+                                <div class="flex flex-col space-y-1 border-b md:border-b-0 md:border-r border-gray-200 pb-4 md:pb-0 px-2">
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Type</span>
+                                    <span class="text-sm font-black text-gray-700">wire</span>
+                                </div>
+                                <div class="flex flex-col space-y-1 border-b md:border-b-0 lg:border-r border-gray-200 pb-4 md:pb-0 px-2">
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Speed</span>
+                                    <span class="text-sm font-black text-gray-700">1000 Mbps</span>
+                                    <span class="text-[10px] text-gray-400 font-medium">Full Duplex</span>
+                                </div>
+                                <div class="flex flex-col space-y-1 border-b lg:border-b-0 md:border-r border-gray-200 pb-4 lg:pb-0 px-2">
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Gateway</span>
+                                    <span class="text-sm font-black text-gray-700">N/A</span>
+                                    <span class="text-[10px] text-gray-400 font-medium">192.168.20.60</span>
+                                </div>
+                                <div class="flex flex-col space-y-1 border-b lg:border-b-0 md:border-r lg:border-r-0 border-gray-200 pb-4 lg:pb-0 px-2">
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">TX / RX</span>
+                                    <span class="text-sm font-black text-gray-700">12.83 GB / 81.66 GB</span>
+                                    <span class="text-[10px] text-gray-400 font-medium">Out / In</span>
+                                </div>
+                                <div class="flex flex-col space-y-1 border-b lg:border-b-0 md:border-r border-gray-200 pb-4 lg:pb-0 px-2">
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Latency</span>
+                                    <span class="text-sm font-black text-gray-700">1 ms</span>
+                                </div>
+                                <div class="flex flex-col space-y-1 px-2">
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Uplink Device</span>
+                                    <span class="text-sm font-black text-gray-700">N/A</span>
+                                    <span class="text-[10px] text-gray-400 font-medium font-mono">00:23:ae:bd:ea:15</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        const listView = document.getElementById('list-view');
+        const healthView = document.getElementById('health-view');
+        const actionMenu = document.getElementById('action-menu');
+        const scrollContainer = document.getElementById('scroll-container');
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // 1. Hide all content and remove active states from all tabs
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                // Remove active classes
+                el.classList.remove('plum-theme-border', 'plum-theme-text', 'font-black');
+                // Add inactive classes
+                el.classList.add('border-transparent', 'text-gray-400', 'font-bold');
+            });
+
+            // 2. Show target content
+            const targetContent = document.getElementById(`tab-${tabId}`);
+            if(targetContent) {
+                targetContent.classList.remove('hidden');
+                targetContent.classList.add('block');
+            }
+
+            // 3. Highlight target tab
+            const targetBtn = document.getElementById(`btn-${tabId}`);
+            if(targetBtn) {
+                targetBtn.classList.remove('border-transparent', 'text-gray-400', 'font-bold');
+                targetBtn.classList.add('plum-theme-border', 'plum-theme-text', 'font-black');
+            }
+        }
+
+        function showHealthView() {
+            listView.classList.add('hidden-view');
+            healthView.classList.remove('hidden-view');
+            actionMenu.classList.add('hidden');
+            
+            // Reset to Overview tab each time health view is opened
+            switchTab('overview');
+            
+            scrollContainer.scrollTop = 0;
+            lucide.createIcons();
+        }
+
+        function showListView() {
+            healthView.classList.add('hidden-view');
+            listView.classList.remove('hidden-view');
+            scrollContainer.scrollTop = 0;
+            lucide.createIcons();
+        }
+
+        function toggleActionMenu(event) {
+            event.stopPropagation();
+            actionMenu.classList.toggle('hidden');
+        }
+
+        window.addEventListener('click', function(e) {
+            if (actionMenu && !actionMenu.contains(e.target)) {
+                actionMenu.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
